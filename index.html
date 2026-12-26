@@ -1,0 +1,1633 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EPLB 生效拐点互动指南 — 什么时候开 EPLB 才不亏？</title>
+<style>
+/* ===== Huawei VI V2.0 Official Tokens (5.6 White / 5.8 Warm Charcoal) ===== */
+:root, [data-theme="light"] {
+  --red: #C7000B;
+  --red-dark: #7F0001;
+  --red-soft: #FDF2F2;
+  --red-mid: #D2333C;
+  --black: #231815;
+  --gray-dk: #595757;
+  --gray-md: #9FA0A0;
+  --gray-lt: #DCDDDD;
+  --bg: #FFFFFF;
+  --surface: #FFFFFF;
+  --surface-2: #F5F5F5;
+  --surface-3: #EFEFEF;
+  --ink: #231815;
+  --ink-2: #595757;
+  --muted: #888686;
+  --border: #DCDDDD;
+  --border-strong: #9FA0A0;
+  --ok: #62B230;
+  --ok-soft: #F3F9EF;
+  --warn: #ED6D00;
+  --warn-soft: #FFF7EE;
+  --card-head-l: #595757;
+  --card-head-r: #231815;
+  --table-head: #231815;
+  --chart-bg: #FFFFFF;
+  --chart-zone-neg: #F5F5F5;
+  --chart-zone-pos: #FFFFFF;
+  --chart-grid: #E6E6E6;
+  --chart-base: #595757;
+  --chart-bar-muted: #DCDDDD;
+  --code-bg: #F2F2F2;
+  --code-ink: #7F0001;
+}
+[data-theme="dark"] {
+  --red: #C7000B;
+  --red-dark: #993334;
+  --red-soft: #3B2322;
+  --red-mid: #E38085;
+  --black: #161312;
+  --gray-dk: #B8B5B4;
+  --gray-md: #8E8B8A;
+  --gray-lt: #524E4D;
+  --bg: #2D2A29;
+  --surface: #353130;
+  --surface-2: #3D3837;
+  --surface-3: #474240;
+  --ink: #FFFFFF;
+  --ink-2: #D4D1D0;
+  --muted: #9FA0A0;
+  --border: #524E4D;
+  --border-strong: #6E6A69;
+  --ok: #62B230;
+  --ok-soft: #2B3626;
+  --warn: #ED6D00;
+  --warn-soft: #3D2E20;
+  --card-head-l: #4A4544;
+  --card-head-r: #161312;
+  --table-head: #161312;
+  --chart-bg: #353130;
+  --chart-zone-neg: #3D3837;
+  --chart-zone-pos: #2D2A29;
+  --chart-grid: #4A4544;
+  --chart-base: #B8B5B4;
+  --chart-bar-muted: #524E4D;
+  --code-bg: #24201F;
+  --code-ink: #EEB3B6;
+}
+:root {
+  --sans: "Microsoft YaHei", "PingFang SC", "Hiragino Sans GB", Arial, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.65;
+  font-size: 14.5px;
+  -webkit-font-smoothing: antialiased;
+  border-top: 3px solid var(--red);
+  transition: background .2s, color .2s;
+}
+code, .mono { font-family: var(--mono); font-size: 0.9em; }
+code { background: var(--code-bg); color: var(--code-ink); padding: 1px 6px; border-radius: 2px; }
+
+/* Topbar (minimal architectural strip) */
+.topbar {
+  position: sticky; top: 0; z-index: 30;
+  background: var(--bg);
+  border-bottom: 1px solid var(--border);
+}
+.topbar-inner {
+  max-width: 1140px; margin: 0 auto; padding: 10px 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: 0.01em; }
+.brand-bar { width: 18px; height: 3px; background: var(--red); display: inline-block; }
+.brand-sub { color: var(--muted); font-weight: 400; font-size: 12px; border-left: 1px solid var(--border); padding-left: 10px; }
+.nav-right { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.nav-links { display: flex; gap: 4px; flex-wrap: wrap; }
+.nav-links a {
+  text-decoration: none; color: var(--ink-2); font-size: 12.5px; font-weight: 600;
+  padding: 5px 9px; border-bottom: 2px solid transparent; transition: all .15s;
+}
+.nav-links a:hover { color: var(--red); border-bottom-color: var(--red); }
+.theme-switch {
+  display: inline-flex; border: 1px solid var(--border-strong); border-radius: 2px; overflow: hidden;
+}
+.theme-switch button {
+  border: none; background: transparent; color: var(--ink-2); font-size: 11.5px;
+  font-weight: 600; padding: 4px 9px; cursor: pointer; font-family: var(--sans);
+}
+.theme-switch button.active { background: var(--black); color: #fff; }
+[data-theme="dark"] .theme-switch button.active { background: var(--red); color: #fff; }
+.wrap { max-width: 1140px; margin: 0 auto; padding: 32px 24px 80px; }
+
+/* Hero: Slide 1 + Slide 10 Executive Banner + Line A corner bracket */
+.hero {
+  position: relative; padding: 28px 32px 26px; margin-bottom: 30px;
+  background: var(--surface); border: 1px solid var(--border);
+}
+.line-a-tr {
+  position: absolute; top: 18px; right: 18px; width: 26px; height: 26px;
+  border-top: 2px solid var(--red); border-right: 2px solid var(--red); pointer-events: none;
+}
+.kicker {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12px; font-weight: 700; color: var(--ink-2); letter-spacing: 0.04em;
+  text-transform: uppercase; margin-bottom: 10px;
+}
+.line-b { width: 22px; height: 3px; background: var(--red); display: inline-block; flex-shrink: 0; }
+.hero h1 {
+  margin: 0 0 10px; font-size: clamp(26px, 3.3vw, 35px); font-weight: 700;
+  line-height: 1.24; letter-spacing: -0.015em; color: var(--ink);
+}
+.hero-sub { margin: 0 0 22px; color: var(--ink-2); font-size: 15px; max-width: 880px; }
+.hero-rule { height: 1px; background: var(--border); margin-bottom: 18px; }
+.tldr-box {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-left: 4px solid var(--red);
+  padding: 16px 20px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 20px; align-items: center;
+}
+.tldr-badge {
+  display: inline-block; background: var(--red); color: #fff; font-size: 11.5px;
+  font-weight: 700; padding: 3px 10px; border-radius: 2px; margin-bottom: 7px; letter-spacing: 0.03em;
+}
+.tldr-formula {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 14px 16px; text-align: center;
+}
+.sym-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px;
+}
+.sym-item {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 8px 10px; font-size: 12px; line-height: 1.45; color: var(--ink-2);
+}
+.sym-item.wide { grid-column: span 2; }
+.sym-key {
+  font-family: var(--mono); font-weight: 700; color: var(--red);
+  font-size: 12.5px; margin-right: 4px;
+}
+
+/* Section container: Clean editorial division (Slide 6/10/19) */
+.section {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 26px 28px; margin-bottom: 24px;
+}
+.sec-top {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap; margin-bottom: 6px;
+}
+.sec-title {
+  margin: 0 0 8px; font-size: 21px; font-weight: 700; color: var(--ink);
+  line-height: 1.3; padding-bottom: 10px; border-bottom: 1px solid var(--border);
+}
+.sec-lead { margin: 12px 0 18px; color: var(--ink-2); font-size: 14.5px; }
+.vi-tag {
+  font-size: 11px; font-weight: 600; padding: 2px 9px; border-radius: 2px;
+  border: 1px solid var(--border); color: var(--ink-2); background: var(--surface-2);
+}
+.vi-tag.red { color: var(--red); border-color: var(--red); background: var(--surface); }
+
+/* Offline math */
+.math { font-family: "Cambria Math", "STIX Two Math", Georgia, serif; font-size: 1.08em; display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+.math-block { display: flex; justify-content: center; align-items: center; gap: 8px; padding: 11px 14px; background: var(--surface); border: 1px solid var(--border); margin: 10px 0; overflow-x: auto; font-size: 1.08em; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 3px; line-height: 1.2; }
+.frac .num { border-bottom: 1.5px solid var(--ink); padding: 0 5px 2px; }
+.frac .den { padding: 2px 5px 0; }
+.sub { font-size: 0.72em; vertical-align: -0.25em; font-family: var(--sans); font-style: normal; }
+.it { font-style: italic; }
+
+/* Buttons & Controls (Sharp VI V2.0 badges - Slide 35) */
+.btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 14px; }
+.btn {
+  border: 1px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  font-size: 12.5px; font-weight: 600; padding: 6px 12px; border-radius: 2px;
+  cursor: pointer; transition: all .15s; font-family: var(--sans);
+}
+.btn:hover { border-color: var(--red); color: var(--red); }
+.btn.active { background: var(--black); color: #fff; border-color: var(--black); }
+[data-theme="dark"] .btn.active { background: var(--red); border-color: var(--red); }
+.btn.primary { background: var(--red); color: #fff; border-color: var(--red); }
+.btn.primary:hover { background: var(--red-dark); border-color: var(--red-dark); color: #fff; }
+.btn.subtle { background: var(--surface-2); border-color: var(--border); }
+
+/* Section 01: Slide 12 Side-by-Side Comparison Race */
+.sim-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 16px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  padding: 13px 16px; margin-bottom: 16px;
+}
+.sim-slider-wrap { flex: 1; min-width: 240px; }
+.sim-slider-wrap label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; gap: 8px; flex-wrap: wrap; }
+input[type=range] { width: 100%; accent-color: var(--red); cursor: pointer; }
+.race-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.race-card { border: 1px solid var(--border); background: var(--surface); transition: border-color .2s; }
+.race-card.right-card { border-top: 3px solid var(--red); }
+.race-card.winner { border-color: var(--red); }
+.race-head {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; color: #fff; background: var(--card-head-l);
+}
+.race-card.right-card .race-head { background: var(--card-head-r); }
+.race-title { font-weight: 700; font-size: 13.5px; letter-spacing: 0.01em; }
+.race-time { font-family: var(--mono); font-weight: 700; font-size: 15px; }
+.race-body { padding: 10px 12px 6px; }
+.race-note {
+  margin-top: 14px; padding: 12px 16px; font-size: 13.5px; line-height: 1.55;
+  background: var(--surface-2); border: 1px solid var(--border); border-left: 4px solid var(--gray-dk);
+}
+.race-note.neg { border-left-color: var(--red); background: var(--red-soft); }
+.race-note.pos { border-left-color: var(--ok); background: var(--ok-soft); }
+.race-note.mid { border-left-color: var(--warn); background: var(--warn-soft); }
+/* Charts (Slide 19 & 20 Minimalist Analytics) */
+.chart-box {
+  background: var(--chart-bg); border: 1px solid var(--border);
+  padding: 14px 16px 10px;
+}
+.chart-toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12.5px; color: var(--ink-2); }
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 14px; height: 3px; display: inline-block; }
+svg.interactive-svg { width: 100%; height: auto; display: block; user-select: none; }
+
+/* Section 03: Calculator + Slide 17/18 Executive KPI Verdict */
+.calc-layout { display: grid; grid-template-columns: 1.12fr 0.88fr; gap: 18px; align-items: stretch; }
+.param-stack, .calc-right { display: flex; flex-direction: column; gap: 12px; }
+.param-group {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-left: 3px solid var(--gray-dk); padding: 14px 16px;
+}
+.param-group.accent { border-left-color: var(--red); }
+.param-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px;
+  min-height: 28px; margin-bottom: 11px; padding-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.param-head-title {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: 0.01em;
+}
+.grp-num {
+  font-family: var(--mono); font-size: 11px; font-weight: 700; line-height: 1;
+  background: var(--black); color: #fff; padding: 3px 6px; border-radius: 2px;
+}
+.param-group.accent .grp-num { background: var(--red); }
+[data-theme="dark"] .grp-num { background: var(--gray-lt); }
+[data-theme="dark"] .param-group.accent .grp-num { background: var(--red); }
+.param-preset {
+  height: 28px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 2px;
+  background: var(--surface); color: var(--ink); font-size: 12px; font-family: var(--sans);
+  min-width: 220px; max-width: 280px;
+}
+.pill-bar {
+  display: grid; grid-template-columns: 42px 1fr; align-items: center;
+  gap: 8px; margin-bottom: 8px;
+}
+.pill-lbl { font-size: 11.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+.pill-grid { display: grid; gap: 6px; }
+.pill-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+.pill-grid.c6 { grid-template-columns: repeat(6, 1fr); }
+.pill-btn {
+  height: 28px; padding: 0 4px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--ink-2); font-size: 11.5px; font-weight: 600;
+  border-radius: 2px; cursor: pointer; font-family: var(--sans); transition: all .12s;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+}
+.pill-btn:hover { border-color: var(--red); color: var(--red); }
+.pill-btn.active { background: var(--black); color: #fff; border-color: var(--black); }
+[data-theme="dark"] .pill-btn.active { background: var(--red); border-color: var(--red); }
+.mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px 10px; margin-top: 10px; }
+.mini-grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+.mini-grid.tight { margin-top: 9px; }
+.mini-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.mini-field.span-2 { grid-column: span 2; }
+.mini-field label {
+  font-size: 11.5px; font-weight: 600; color: var(--ink-2); min-height: 17px;
+  display: flex; justify-content: space-between; align-items: center; gap: 4px; white-space: nowrap;
+}
+.mini-field label .unit { font-size: 10.5px; color: var(--muted); font-weight: 400; font-family: var(--mono); }
+.mini-field input[type=number], .mini-field select {
+  width: 100%; height: 32px; padding: 0 8px; border: 1px solid var(--border-strong); border-radius: 2px;
+  background: var(--surface); color: var(--ink); font-family: var(--mono); font-size: 12.5px;
+  line-height: 30px;
+}
+.mini-field select { font-family: var(--sans); font-size: 12px; }
+.mini-field input[type=number]:focus, .mini-field select:focus, .param-preset:focus {
+  outline: none; border-color: var(--red);
+}
+.inline-range { display: flex; align-items: center; gap: 10px; height: 32px; }
+.inline-range input[type=range] { flex: 1; margin: 0; }
+.inline-range input[type=number] { width: 84px; flex-shrink: 0; text-align: right; }
+.hint-strip { font-size: 11px; color: var(--muted); margin-top: 8px; line-height: 1.48; }
+.verdict-card {
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 4px solid var(--black); padding: 18px 20px; transition: border-color .2s;
+}
+.verdict-card.go { border-top-color: var(--ok); }
+.verdict-card.warn { border-top-color: var(--warn); }
+.verdict-card.stop { border-top-color: var(--red); border-color: var(--red); }
+.verdict-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.verdict-pill {
+  display: inline-block; font-size: 11.5px; font-weight: 700; padding: 3px 10px;
+  border-radius: 2px; color: #fff; background: var(--black); letter-spacing: 0.02em;
+}
+.verdict-card.go .verdict-pill { background: var(--ok); }
+.verdict-card.warn .verdict-pill { background: var(--warn); }
+.verdict-card.stop .verdict-pill { background: var(--red); }
+.verdict-big {
+  font-size: 30px; font-weight: 800; font-family: Arial, var(--sans);
+  line-height: 1.15; margin: 8px 0 6px; letter-spacing: -0.02em; color: var(--ink);
+}
+.verdict-card.stop .verdict-big { color: var(--red); }
+.verdict-card.go .verdict-big { color: var(--ok); }
+.kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.kpi {
+  background: var(--surface-2); border: 1px solid var(--border); padding: 9px 11px;
+  display: flex; flex-direction: column; justify-content: space-between; min-height: 54px;
+}
+.kpi .k { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kpi .v { font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--ink); margin-top: 3px; }
+.action-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.action-pair .btn { text-align: center; height: 34px; padding: 0 10px; }
+.ref-box {
+  flex: 1; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 3px solid var(--gray-dk); padding: 14px 16px;
+}
+.ref-box-head {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  flex-wrap: wrap; margin-bottom: 6px;
+}
+.ref-box-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+.ref-box-sub { font-size: 11px; color: var(--muted); font-family: var(--mono); }
+.ref-alert {
+  margin: 4px 0 10px; padding: 7px 10px; background: var(--red-soft);
+  border-left: 3px solid var(--red); font-size: 11.5px; color: var(--ink); line-height: 1.45;
+}
+table.ref-tbl { width: 100%; border-collapse: collapse; font-size: 12px; border-bottom: 1.5px solid var(--ink); }
+table.ref-tbl thead th { background: var(--table-head); color: #fff; padding: 7px 8px; font-size: 11.5px; white-space: nowrap; }
+table.ref-tbl tbody td { padding: 6px 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.rho-pick {
+  display: inline-block; min-width: 56px; text-align: center;
+  font-family: var(--mono); font-weight: 700; font-size: 11.5px;
+  color: var(--ink); background: var(--surface-2); border: 1px solid var(--border-strong);
+  padding: 2px 6px; border-radius: 2px; cursor: pointer; transition: all .12s;
+}
+.rho-pick:hover { border-color: var(--red); color: var(--red); background: var(--red-soft); }
+
+/* Section 04: Slide 22 3-Step Progression Flow */
+.step-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 14px 0; }
+.step-card {
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-top: 3px solid var(--gray-md); padding: 14px 16px;
+}
+.step-card.s2 { border-top-color: var(--gray-dk); }
+.step-card.s3 { border-top-color: var(--red); background: var(--surface); border-color: var(--red); }
+.step-badge {
+  display: inline-block; font-family: var(--mono); font-size: 11px; font-weight: 700;
+  color: #fff; background: var(--gray-md); padding: 2px 8px; border-radius: 2px; margin-bottom: 8px;
+}
+.step-card.s2 .step-badge { background: var(--gray-dk); }
+.step-card.s3 .step-badge { background: var(--red); }
+.step-card h3 { margin: 0 0 6px; font-size: 14.5px; color: var(--ink); }
+.step-card p { margin: 0; font-size: 13px; color: var(--ink-2); }
+
+/* Section 05: Slide 21 Consulting-Grade 3-Line Table */
+table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 10px; border-bottom: 1.5px solid var(--ink); }
+thead th {
+  background: var(--table-head); color: #FFFFFF; font-weight: 700;
+  font-size: 12.5px; padding: 10px 12px; text-align: left; border: none;
+}
+tbody td { padding: 10px 12px; border-bottom: 1px solid var(--border); color: var(--ink); }
+tbody tr:nth-child(even) { background: var(--surface-2); }
+tbody tr.row-hi td:first-child { border-left: 3px solid var(--red); padding-left: 9px; }
+tbody tr.row-hi td.hi-val { color: var(--red); font-weight: 700; }
+td.num, th.num { text-align: right; font-family: var(--mono); }
+
+/* Collapsible Pitfalls (Sharp VI Drawers) */
+details {
+  border: 1px solid var(--border); border-left: 3px solid var(--gray-dk);
+  padding: 11px 16px; margin-bottom: 10px; background: var(--surface);
+}
+details[open] { border-left-color: var(--red); background: var(--surface-2); }
+summary { cursor: pointer; font-weight: 700; font-size: 14px; color: var(--ink); list-style: none; display: flex; justify-content: space-between; align-items: center; }
+summary::after { content: "+ 展开"; font-size: 12px; color: var(--red); font-weight: 700; }
+details[open] summary::after { content: "− 收起"; }
+details p { margin: 10px 0 0; font-size: 13.5px; color: var(--ink-2); }
+
+.toast {
+  position: fixed; bottom: 22px; right: 22px; background: var(--black); color: #fff;
+  border-left: 3px solid var(--red); padding: 10px 16px; font-size: 13px; font-weight: 600;
+  opacity: 0; transform: translateY(10px); transition: all .2s; pointer-events: none; z-index: 50;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+.footer {
+  display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  border-top: 1px solid var(--border); padding-top: 14px; margin-top: 28px;
+  color: var(--muted); font-size: 12px;
+}
+@media (max-width: 860px) {
+  .tldr-box, .race-grid, .calc-layout, .step-grid, .sym-grid { grid-template-columns: 1fr; }
+  .mini-grid, .mini-grid.cols-4 { grid-template-columns: 1fr 1fr; }
+  .pill-grid.c4 { grid-template-columns: repeat(2, 1fr); }
+  .pill-grid.c6 { grid-template-columns: repeat(3, 1fr); }
+  .sym-item.wide, .mini-field.span-2 { grid-column: auto; }
+  .section, .hero { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <span class="brand-bar"></span>
+      <a href="https://freyfwt.github.io/" style="text-decoration:none;color:var(--muted);font-weight:600;font-size:13px;" title="返回 freyfwt 主站">← freyfwt</a>
+      <span style="color:var(--border-strong);">/</span>
+      <span>EPLB 生效拐点互动指南</span>
+      <span class="brand-sub">WIDE-EP ENGINEERING PLAYBOOK</span>
+    </div>
+    <div class="nav-right">
+      <nav class="nav-links">
+        <a href="#intuition">01 物理直觉</a>
+        <a href="#roofline">02 拐点曲线</a>
+        <a href="#calculator">03 拐点计算器</a>
+        <a href="#formula">04 公式拆解</a>
+        <a href="#check">05 反验与避坑</a>
+      </nav>
+      <div class="theme-switch" title="切换浅色 / 深色主题">
+        <button id="th-light" class="active" onclick="setTheme('light')">浅色</button>
+        <button id="th-dark" onclick="setTheme('dark')">深色</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- Hero: Slide 1 + Slide 10 Executive Summary -->
+  <section class="hero">
+    <div class="line-a-tr" aria-hidden="true"></div>
+    <div class="kicker"><span class="line-b"></span>00 · 核心结论 / TL;DR · 离线互动文档</div>
+    <h1>EPLB 生效拐点指南：什么时候开才不亏？</h1>
+    <p class="hero-sub">
+      不少工程师在 Decode 阶段打开 EPLB（配置冗余专家）后，实测 TPOT <strong>反而变慢了</strong>。
+      这并不是框架 Bug，而是 Roofline 的物理约束：<b>冗余副本多读的 HBM 权重是每步必交的“固定税”，而削平热点 Straggler 只有在跨过算力墙（或跨机通信墙）后才开始回本。</b>
+    </p>
+    <div class="hero-rule"></div>
+    <div class="tldr-box">
+      <div>
+        <span class="tldr-badge">核心结论 / TL;DR</span>
+        <div style="font-size:14px;color:var(--ink-2);">
+          在超节点 / 机内高带宽（UB / HCCS / NVLink）下，开启每卡加 <code>r</code> 个冗余槽位的 EPLB，
+          <strong>单卡单步有效 Token 数 <code>B_loc</code> 必须跨过右侧的盈亏平衡点</strong>；低于该值，加冗余专家等于给 HBM 白交税。
+        </div>
+      </div>
+      <div class="tldr-formula">
+        <div class="math" style="font-size:1.18em;">
+          <span class="it">B</span><span class="sub">loc,crit</span> =
+          <span class="frac">
+            <span class="num">(<span class="it">E</span> / EP + <span class="it">r</span>) · <span class="it">M</span><span class="sub">ridge</span></span>
+            <span class="den"><span class="it">ρ</span><span class="sub">0</span> · <span class="it">k</span></span>
+          </span>
+        </div>
+        <div style="font-size:11.5px;color:var(--muted);margin-top:6px;">
+          工程上线建议再 × 1.15（留出约 10%~15% 净收益余量，盖过系统抖动）
+        </div>
+      </div>
+    </div>
+    <div class="sym-grid" aria-label="公式符号说明">
+      <div class="sym-item wide">
+        <span class="sym-key">B_loc,crit</span>
+        <strong>单卡单步有效 Token 临界值</strong>：<b>P 节点</b>指未命中 Prefix Cache 的待计算序列长度；<b>D 节点</b>指单卡并发 × 投机验证长度后的 Token 数（无 MTP/投机时即并发数）。超过此值才开始净盈利。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">E</span>
+        <strong>总路由专家数</strong>：单层 Routed Experts 总数（如 GLM-5.4 为 <code>256</code>、DeepSeek-V4 为 <code>384</code>）。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">EP</span>
+        <strong>专家并行度</strong>：即 <code>ep_size</code>；<code>E / EP</code> 就是每张卡原本放几个专家。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">r</span>
+        <strong>每卡新增冗余槽位</strong>：开启 EPLB 后每张卡多放的热点副本槽数（常见为 <code>1</code> 或 <code>2</code>）。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">k</span>
+        <strong>Top-k 激活数</strong>：每个 Token 每次路由同时命中的专家数（如 <code>8</code>）。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">ρ₀</span>
+        <strong>原始卡级峰均比</strong>：未开 EPLB 时，最热那张卡收到的 Token 数 ÷ 全网卡均 Token 数（≥ 1）。
+      </div>
+      <div class="sym-item">
+        <span class="sym-key">M_ridge</span>
+        <strong>单专家算存拐点</strong>：≈ 有效算力 × 权重字节 / (2 × 有效带宽)，由芯片和量化精度决定（下方可直接查表）。
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 01: 30s Animated Intuition (Slide 12 Comparison Style) -->
+  <section class="section" id="intuition">
+    <div class="sec-top">
+      <div class="kicker" style="margin:0;"><span class="line-b"></span>01 · 物理直觉 / INTUITION</div>
+      <span class="vi-tag red">互动演示 · 拖动滑块 30 秒看懂</span>
+    </div>
+    <h2 class="sec-title">为什么低负载开 EPLB 反而更慢？看同步屏障前谁先跑完</h2>
+    <p class="sec-lead">
+      以 4 张卡的局部切片为例（<code>EP=64</code>，每卡原装 <b>4 个专家</b>，<code>M_ridge = 148</code>）：<b>Rank 0</b> 是热点 Straggler，承受 <b>2.5×</b> 均值流量。
+      开启 EPLB 后每卡增配 <b>1 个冗余槽位</b>（5 个专家），把最热卡压平到 <b>1.10×</b>。拖动负载滑块，观察两组卡在 <code>All-to-All</code> 同步屏障前的竞速：
+    </p>
+
+    <div class="sim-bar">
+      <div class="sim-slider-wrap">
+        <label>
+          <span>当前单卡有效 Token <code id="sim-b-code">B_loc = 16 tok/卡</code>（Top-8 展开 <code id="sim-t-code">T_avg = 128</code>）</span>
+          <span id="sim-regime-pill" style="color:var(--red);">阶段 ①：全员访存区</span>
+        </label>
+        <input id="sim-b-slider" type="range" min="4" max="120" step="1" value="16">
+      </div>
+      <div class="btn-row" style="margin:0;">
+        <button class="btn subtle" onclick="setSimB(16)">低负载 B=16（负收益）</button>
+        <button class="btn subtle" onclick="setSimB(37)">拐点打平 B=37</button>
+        <button class="btn subtle" onclick="setSimB(80)">高负载 B=80（正收益）</button>
+        <button class="btn primary" id="sim-play-btn" onclick="toggleSimPlay()">▶ 自动演示爬坡</button>
+      </div>
+    </div>
+
+    <div class="race-grid">
+      <div class="race-card" id="race-no">
+        <div class="race-head">
+          <span class="race-title">基准 · 不开 EPLB（4 专家/卡 · 峰均比 2.5×）</span>
+          <span class="race-time" id="race-no-time">-- μs</span>
+        </div>
+        <div class="race-body"><svg id="svg-race-no" class="interactive-svg" viewBox="0 0 480 202"></svg></div>
+      </div>
+      <div class="race-card right-card" id="race-yes">
+        <div class="race-head">
+          <span class="race-title">方案 · 开启 EPLB（5 专家/卡 · 峰均比 1.10×）</span>
+          <span class="race-time" id="race-yes-time">-- μs</span>
+        </div>
+        <div class="race-body"><svg id="svg-race-yes" class="interactive-svg" viewBox="0 0 480 202"></svg></div>
+      </div>
+    </div>
+    <div id="race-explain" class="race-note neg"></div>
+  </section>
+  <!-- Section 02: Roofline Crossover Chart (Slide 20 Palette: Gray Baseline vs Huawei Red Scheme) -->
+  <section class="section" id="roofline">
+    <div class="sec-top">
+      <div class="kicker" style="margin:0;"><span class="line-b"></span>02 · 拐点相图 / ROOFLINE CROSSOVER</div>
+      <span class="vi-tag">与下方计算器实时联动 · 悬停查任意 B_loc</span>
+    </div>
+    <h2 class="sec-title">两条 Roofline 折线的交叉点：红线何时跌到灰线下方？</h2>
+    <p class="sec-lead">
+      直接看两条线的走势（纵轴越低越优）：<span style="color:var(--gray-dk);font-weight:700;">深灰虚线（基准：不开 EPLB）</span>底板低，但早早撞墙飙升；
+      <span style="color:var(--red);font-weight:700;">红线（方案：开 EPLB +r 槽）</span>底板被冗余权重垫高一截，但拐弯后斜率平缓得多。
+      <strong>红线跌到灰线下方，即进入正收益区间。</strong>
+    </p>
+
+    <div class="chart-box">
+      <div class="chart-toolbar">
+        <div class="legend">
+          <span class="legend-item"><span class="swatch" style="background:var(--chart-base);"></span>不开 EPLB（基准 · 最热卡耗时）</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--red);"></span>开 EPLB（方案 · 越低越优）</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--warn);height:2px;border-top:2px dashed var(--warn);"></span>盈亏拐点 B_crit</span>
+          <span class="legend-item"><span class="swatch" style="background:var(--chart-zone-neg);height:10px;border:1px solid var(--border);"></span>负收益区（灰底）</span>
+        </div>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn active" id="mode-scaleup" onclick="setCommMode('scaleup')">超节点高带宽（算力墙主导）</button>
+          <button class="btn" id="mode-roce" onclick="setCommMode('roce')">跨机 RoCE 低带宽（通信墙提前触发）</button>
+        </div>
+      </div>
+      <svg id="svg-roofline" class="interactive-svg" viewBox="0 0 960 360"></svg>
+      <div id="roofline-caption" style="font-size:12.5px;color:var(--muted);padding:6px 4px 2px;"></div>
+    </div>
+  </section>
+
+  <!-- Section 03: Interactive Calculator -->
+  <section class="section" id="calculator">
+    <div class="sec-top">
+      <div class="kicker" style="margin:0;"><span class="line-b"></span>03 · 拐点计算器 / INTERACTIVE CALCULATOR</div>
+      <span class="vi-tag">校准参数 + 解析建模</span>
+    </div>
+    <h2 class="sec-title">按硬件、模型与 ep_size 实时测算 EPLB 生效拐点</h2>
+    <p class="sec-lead">
+      芯片型号、量化类型、模型结构与 <code>ep_size</code> 彼此独立，可任意组合点选，也可直接手改任意小参数；右侧判定卡与上方 Roofline 曲线实时联动。
+    </p>
+
+    <div class="calc-layout">
+      <div class="param-stack">
+        <!-- Group 1: Chip & Quantization (Orthogonal) -->
+        <div class="param-group accent">
+          <div class="param-head">
+            <span class="param-head-title"><span class="grp-num">01</span>硬件与量化规格</span>
+            <span class="mono" style="font-size:11.5px;color:var(--red);font-weight:700;" id="val-hw-summary">Ascend 950DT · W4A4MXFP</span>
+          </div>
+          <div class="pill-bar" id="chip-bar">
+            <span class="pill-lbl">芯片</span>
+            <div class="pill-grid c4">
+              <button class="pill-btn active" data-chip="950dt" onclick="selectChip('950dt')">Ascend 950DT</button>
+              <button class="pill-btn" data-chip="950pr" onclick="selectChip('950pr')">Ascend 950PR</button>
+              <button class="pill-btn" data-chip="910c" onclick="selectChip('910c')">910C (单Die)</button>
+              <button class="pill-btn" data-chip="h200" onclick="selectChip('h200')">NVIDIA H200</button>
+            </div>
+          </div>
+          <div class="pill-bar" id="quant-bar">
+            <span class="pill-lbl">量化</span>
+            <div class="pill-grid c6">
+              <button class="pill-btn" data-quant="w4a8int" onclick="selectQuant('w4a8int')">W4A8INT</button>
+              <button class="pill-btn" data-quant="w8a8int" onclick="selectQuant('w8a8int')">W8A8INT</button>
+              <button class="pill-btn active" data-quant="w4a4mxfp" onclick="selectQuant('w4a4mxfp')">W4A4MXFP</button>
+              <button class="pill-btn" data-quant="w4a8mxfp" onclick="selectQuant('w4a8mxfp')">W4A8MXFP</button>
+              <button class="pill-btn" data-quant="w8a8mxfp" onclick="selectQuant('w8a8mxfp')">W8A8MXFP</button>
+              <button class="pill-btn" data-quant="bf16" onclick="selectQuant('bf16')">BF16</button>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-field">
+              <label>有效算力 P_eff <span class="unit">TFLOPS</span></label>
+              <input id="in-peff" type="number" min="10" max="20000" step="10" value="1676" oninput="onHwSpecEdit()">
+            </div>
+            <div class="mini-field">
+              <label>有效带宽 B_eff <span class="unit">GB/s</span></label>
+              <input id="in-beff" type="number" min="50" max="50000" step="50" value="3000" oninput="onHwSpecEdit()">
+            </div>
+            <div class="mini-field">
+              <label>权重字节 b_w <span class="unit">B</span></label>
+              <input id="in-bwbytes" type="number" min="0.25" max="4" step="0.01" value="0.531" oninput="onHwSpecEdit()">
+            </div>
+            <div class="mini-field">
+              <label>拐点 M_ridge <span class="unit">tok/exp</span></label>
+              <input id="in-mridge" type="number" min="10" max="2000" step="1" value="148" oninput="onMridgeOverride()">
+            </div>
+            <div class="mini-field">
+              <label>跨机带宽 BW_rx <span class="unit">GB/s · 400G≈50</span></label>
+              <input id="in-commbw" type="number" min="5" max="2000" step="5" value="50" oninput="onHwCommEdit()">
+            </div>
+            <div class="mini-field">
+              <label>通信延迟 α <span class="unit">μs</span></label>
+              <input id="in-alpha" type="number" min="5" max="1000" step="5" value="110" oninput="onHwCommEdit()">
+            </div>
+          </div>
+          <div class="hint-strip" id="hw-hint">修改 P_eff / B_eff / b_w 按公式 P·b_w/(2B) 自动重算 M_ridge；也可直接在 M_ridge 框填实测校准值。</div>
+        </div>
+
+        <!-- Group 2: Model Architecture (Strict 4-col vertical grid alignment) -->
+        <div class="param-group">
+          <div class="param-head">
+            <span class="param-head-title"><span class="grp-num">02</span>模型专家结构</span>
+            <select id="in-model" class="param-preset" onchange="onModelPreset()">
+              <option value="glm54">GLM-5.4 (256E, Top-8)</option>
+              <option value="hy4">Tencent Hy4 (256E, Top-8)</option>
+              <option value="dsv41f">DeepSeek-V4.1-Flash (384E, Top-6)</option>
+              <option value="dsv4p">DeepSeek-V4-Pro (384E, Top-6)</option>
+              <option value="qwen38">Qwen3.8-2.4T-A95B (512E, Top-10)</option>
+              <option value="mistral5f">Mistral 5 Flash (512E, Top-10 · Latent)</option>
+              <option value="kimik31">Kimi-K3.1-Pro (896E, Top-16 · Latent)</option>
+              <option value="custom">自定义模型结构</option>
+            </select>
+          </div>
+          <div class="mini-grid cols-4" style="margin-top:0;">
+            <div class="mini-field">
+              <label>总专家数 E</label>
+              <input id="in-E" type="number" min="2" max="4096" step="1" value="256" oninput="onModelFieldEdit()">
+            </div>
+            <div class="mini-field">
+              <label>激活 Top-k</label>
+              <input id="in-k" type="number" min="1" max="64" step="1" value="8" oninput="onModelFieldEdit()">
+            </div>
+            <div class="mini-field">
+              <label>输入维 K <span class="unit">d_lat</span></label>
+              <input id="in-K" type="number" min="256" max="32768" step="128" value="6144" oninput="onModelFieldEdit()">
+            </div>
+            <div class="mini-field">
+              <label>中间维 I</label>
+              <input id="in-I" type="number" min="256" max="32768" step="128" value="2048" oninput="onModelFieldEdit()">
+            </div>
+            <div class="mini-field">
+              <label>MoE 物理层 <span class="unit">L</span></label>
+              <input id="in-L" type="number" min="1" max="256" step="1" value="75" oninput="onModelFieldEdit()">
+            </div>
+            <div class="mini-field span-2">
+              <label>专家 FFN 结构</label>
+              <select id="in-ffn" onchange="onModelFieldEdit()">
+                <option value="3">门控 GLU · SwiGLU / SiTU-GLU (3 矩阵)</option>
+                <option value="2">非门控 · ReLU² (2 矩阵)</option>
+              </select>
+            </div>
+            <div class="mini-field">
+              <label>单专家权重 <span class="unit">GB</span></label>
+              <input id="out-wexp" type="number" disabled value="1.50" style="opacity:.78;cursor:default;">
+            </div>
+          </div>
+          <div class="hint-strip" id="model-hint">GLM-5.4：物理 75 MoE 层（Loop Transformer 执行等效 106 层）；LatentMoE 模型（如 Mistral 5 Flash / Kimi-K3.1）的 K 填潜空间维度 d_lat。</div>
+        </div>
+
+        <!-- Group 3: Deployment & Skew -->
+        <div class="param-group">
+          <div class="param-head">
+            <span class="param-head-title"><span class="grp-num">03</span>部署并行度与负载偏斜</span>
+            <span class="mono" style="font-size:11.5px;color:var(--red);font-weight:700;" id="val-ep-summary">每卡 4 专家 · 权重读 +25%</span>
+          </div>
+          <div class="pill-bar" id="ep-bar">
+            <span class="pill-lbl">EP</span>
+            <div class="pill-grid c6">
+              <button class="pill-btn" data-ep="8" onclick="selectEp(8)">8</button>
+              <button class="pill-btn" data-ep="16" onclick="selectEp(16)">16</button>
+              <button class="pill-btn" data-ep="32" onclick="selectEp(32)">32</button>
+              <button class="pill-btn active" data-ep="64" onclick="selectEp(64)">64</button>
+              <button class="pill-btn" data-ep="128" onclick="selectEp(128)">128</button>
+              <button class="pill-btn" data-ep="256" onclick="selectEp(256)">256</button>
+            </div>
+          </div>
+          <div class="mini-grid">
+            <div class="mini-field">
+              <label>ep_size <span class="unit">卡数</span></label>
+              <input id="in-ep" type="number" min="1" max="2048" step="1" value="64" oninput="onEpEdit()">
+            </div>
+            <div class="mini-field">
+              <label>每卡冗余槽 r <span class="unit">整数</span></label>
+              <input id="in-r" type="number" min="0" max="32" step="1" value="1" oninput="syncCalc()">
+            </div>
+            <div class="mini-field">
+              <label>均衡后 ρ₁ <span class="unit">残余</span></label>
+              <input id="in-rho1" type="number" min="1.00" max="2.50" step="0.02" value="1.10" oninput="syncCalc()">
+            </div>
+            <div class="mini-field span-2">
+              <label>峰均比口径 <span class="unit" id="val-skewmode">卡级直接输入</span></label>
+              <select id="in-skewmode" onchange="syncCalc()">
+                <option value="card">直接填：卡级峰均比 ρ₀（Rank 实测）</option>
+                <option value="expert">模型原生：专家级峰均比 ρ_exp（自动折算）</option>
+              </select>
+            </div>
+            <div class="mini-field">
+              <label><span id="lbl-skew">原始峰均比 ρ₀</span> <span class="unit" id="unit-skew">≤ 8</span></label>
+              <input id="in-skew" type="number" min="1.01" max="8" step="0.05" value="2.50" oninput="syncCalc()">
+            </div>
+          </div>
+          <div class="mini-field" style="margin-top:10px;">
+            <label>当前目标单卡有效 Token 数 B_loc <span class="unit">tok/卡（可滑可填）</span></label>
+            <div class="inline-range">
+              <input id="in-bloc-range" type="range" min="1" max="2048" step="1" value="48" oninput="onBlocRange()">
+              <input id="in-bloc" type="number" min="1" max="32768" step="1" value="48" oninput="onBlocNum()">
+            </div>
+            <div class="hint-strip">口径：<b>P 节点</b> = 未命中 Prefix Cache 的待计算序列长度；<b>D 节点</b> = 单卡并发数 × 投机验证长度（如开 MTP-1 即并发 × 2，无投机即并发数）。</div>
+          </div>
+        </div>
+      </div>
+      <!-- Right: Executive KPI Verdict + Stretched Reference Card -->
+      <div class="calc-right">
+        <div class="verdict-card go" id="verdict-card">
+          <div class="verdict-top">
+            <span class="verdict-pill" id="verdict-badge">建议开启 · 收益甜点区</span>
+          </div>
+          <div class="verdict-big" id="verdict-speedup">+22.4%</div>
+          <div style="font-size:12.5px;color:var(--ink-2);padding-bottom:10px;border-bottom:1px solid var(--border);line-height:1.5;" id="verdict-desc">
+            当前并发已跨过算力墙交点，削峰收益覆盖冗余权重访存税。
+          </div>
+          <div class="kpi-grid">
+            <div class="kpi"><div class="k">盈亏平衡 B_loc,crit</div><div class="v" id="kpi-bcrit">--</div></div>
+            <div class="kpi"><div class="k">推荐开启线 (+10% 收益)</div><div class="v" id="kpi-brec">--</div></div>
+            <div class="kpi"><div class="k">单卡临界展开 T_crit</div><div class="v" id="kpi-tcrit">--</div></div>
+            <div class="kpi"><div class="k">全集群单步临界 B_sys</div><div class="v" id="kpi-bsys">--</div></div>
+            <div class="kpi"><div class="k">卡级峰均比 ρ₀ / 触发源</div><div class="v" id="kpi-rho">--</div></div>
+            <div class="kpi"><div class="k">冗余访存税 / 额外显存</div><div class="v" id="kpi-tax">--</div></div>
+          </div>
+          <div class="action-pair">
+            <button class="btn primary" onclick="copyPython()">复制 Python 速算函数</button>
+            <button class="btn" onclick="copyMarkdown()">复制判定摘要 (Markdown)</button>
+          </div>
+        </div>
+
+        <!-- Reference Table: Typical Card-Level Skew rho_0 -->
+        <div class="ref-box">
+          <div>
+            <div class="ref-box-head">
+              <span class="ref-box-title">原始卡级峰均比 ρ₀ 经验参考（点击填入）</span>
+              <span class="ref-box-sub">Balancedness = 1/ρ₀</span>
+            </div>
+            <div class="ref-alert">
+              <strong style="color:var(--red);">重要提示：</strong>不同模型的训练均衡策略、路由结构与业务分布不同，<strong>原始峰均比差异极大</strong>，下表仅作无数据时的粗估参考，上线决策<strong>务必以目标模型在真实业务流量下的实测值为准</strong>。
+            </div>
+            <table class="ref-tbl">
+              <thead>
+                <tr>
+                  <th>ep_size (256E)</th>
+                  <th class="num">通用混排</th>
+                  <th class="num">单域代码/数学</th>
+                  <th class="num">极端突发</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>EP = 8</strong> (32/卡)</td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.25)">1.25×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.50)">1.50×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.80)">1.80×</button></td>
+                </tr>
+                <tr>
+                  <td><strong>EP = 16</strong> (16/卡)</td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.40)">1.40×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.70)">1.70×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.20)">2.20×</button></td>
+                </tr>
+                <tr>
+                  <td><strong>EP = 32</strong> (8/卡)</td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(1.60)">1.60×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.00)">2.00×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.80)">2.80×</button></td>
+                </tr>
+                <tr>
+                  <td><strong>EP = 64</strong> (4/卡)</td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.00)">2.00×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.60)">2.60×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(3.80)">3.80×</button></td>
+                </tr>
+                <tr>
+                  <td><strong>EP ≥ 128</strong> (1~2/卡)</td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(2.60)">2.60×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(3.60)">3.60×</button></td>
+                  <td class="num"><button class="rho-pick" onclick="fillRho(6.00)">6.00×</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="hint-strip">自测：vLLM/SGLang 启 <code>--log-balancedness</code> 后取 <code>ρ₀ = 1 / balancedness</code>（取全 MoE 层稳态均值，勿只看最偏单层）。</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section 04: Slide 22 3-Step Progression Flow + Card-vs-Expert Skew Demo -->
+  <section class="section" id="formula">
+    <div class="sec-top">
+      <div class="kicker" style="margin:0;"><span class="line-b"></span>04 · 公式拆解 / METHODOLOGY</div>
+      <span class="vi-tag">3 步闭式推导</span>
+    </div>
+    <h2 class="sec-title">三步闭式推导 + 一个高频口径坑</h2>
+
+    <div class="step-grid">
+      <div class="step-card">
+        <span class="step-badge">STEP 01</span>
+        <h3>算芯片单专家拐点</h3>
+        <div class="math-block" style="padding:8px;">
+          <span class="it">M</span><span class="sub">ridge</span> ≈
+          <span class="frac"><span class="num">P<span class="sub">eff</span> · <span class="it">b</span><span class="sub">w</span></span><span class="den">2 · B<span class="sub">eff</span></span></span>
+        </div>
+        <p>
+          门控 GLU 专家权重 <code>3KI·b_w</code>，每 Token 计算量 <code>6KI</code> FLOPs（因 <b>1 次乘加 MAC = 2 FLOPs</b>，分母有 <code>2</code>；非门控 ReLU² 2 矩阵与 LatentMoE 潜空间同理，维度照样约掉）。物理含义：<b>搬 1 个权重的时间里，算力核刚好能拿它算几个 Token</b>。
+        </p>
+      </div>
+      <div class="step-card s2">
+        <span class="step-badge">STEP 02</span>
+        <h3>算力墙盈亏交点</h3>
+        <div class="math-block" style="padding:8px;">
+          <span class="it">B</span><span class="sub">loc,crit</span> =
+          <span class="frac"><span class="num">(<span class="it">E</span>/EP + <span class="it">r</span>)·<span class="it">M</span><span class="sub">ridge</span></span><span class="den"><span class="it">ρ</span><span class="sub">0</span> · <span class="it">k</span></span></span>
+        </div>
+        <p>
+          未开 EPLB 的最热卡流量是 <code>ρ₀·B_loc·k</code>；只有冲过“开 EPLB 后的新访存底板” <code>(E_loc + r)·M_ridge</code>，削峰才开始净赚时间。
+        </p>
+      </div>
+      <div class="step-card s3">
+        <span class="step-badge">STEP 03</span>
+        <h3>跨机低带宽补丁</h3>
+        <div class="math-block" style="padding:8px;font-size:0.95em;">
+          <span class="it">T</span><span class="sub">comm</span> = max(<span class="frac"><span class="num">α + <span class="it">r·t</span><span class="sub">w</span></span><span class="den">ρ<span class="sub">0</span><span class="it">t</span><span class="sub">bw</span></span></span>, <span class="frac"><span class="num"><span class="it">r·t</span><span class="sub">w</span></span><span class="den">(ρ<span class="sub">0</span>−ρ<span class="sub">1</span>)<span class="it">t</span><span class="sub">bw</span></span></span>)
+        </div>
+        <p>
+          在 RoCE 等弱互联下，多打一 Incast 拥塞可能早于算力墙爆发。最终拐点取 <code>min(T_comp, T_comm) / k</code>，超节点高带宽直接忽略此项。
+        </p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;border:1px solid var(--border);border-left:4px solid var(--red);padding:16px 18px;background:var(--surface-2);">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+        <div>
+          <strong style="font-size:14.5px;color:var(--ink);">高频口径坑：<code>专家级峰均比 ρ_exp</code> ≠ <code>卡级峰均比 ρ₀</code></strong>
+          <div style="font-size:13px;color:var(--ink-2);">同一个 Zipf 偏斜模型（最热单专家热度 <code>ρ_exp ≈ 4.0×</code>），切换 <code>ep_size</code> 看“卡内冷热抵消”效应：</div>
+        </div>
+        <div class="btn-row" style="margin:0;" id="skew-ep-btns">
+          <button class="btn active" onclick="renderSkewDemo(8, this)">EP = 8 (32 专家/卡)</button>
+          <button class="btn" onclick="renderSkewDemo(32, this)">EP = 32 (8 专家/卡)</button>
+          <button class="btn" onclick="renderSkewDemo(64, this)">EP = 64 (4 专家/卡)</button>
+          <button class="btn" onclick="renderSkewDemo(128, this)">EP = 128 (2 专家/卡)</button>
+        </div>
+      </div>
+      <svg id="svg-skew-demo" class="interactive-svg" viewBox="0 0 920 166"></svg>
+      <div id="skew-demo-note" style="font-size:13px;color:var(--ink-2);margin-top:6px;"></div>
+    </div>
+  </section>
+  <!-- Section 05: Slide 21 Consulting-Grade 3-Line Table + Collapsible Pitfalls -->
+  <section class="section" id="check">
+    <div class="sec-top">
+      <div class="kicker" style="margin:0;"><span class="line-b"></span>05 · 实机反验与避坑 / EMPIRICAL VALIDATION</div>
+      <span class="vi-tag">对齐社区实测经验红线</span>
+    </div>
+    <h2 class="sec-title">以典型 256E / Top-8 架构反验社区经验红线</h2>
+    <p class="sec-lead">
+      代入典型 <code>E=256, k=8</code> 架构（如 GLM-5.4 / Tencent Hy4），下方左侧带红锚线的 3 行直接解释了社区部署指南中三条常见门槛的物理由来（表中 <code>B_loc,crit</code> 在 P 节点指未命中缓存序列长，在 D 节点指并发 × 投机验证长度；无投机时即并发数，开 MTP-1 所需并发减半）：
+    </p>
+
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>芯片 &amp; 精度</th>
+            <th class="num">M_ridge</th>
+            <th class="num">ep_size (E_loc)</th>
+            <th class="num">r / ρ₀</th>
+            <th class="num">临界有效 Token B_loc,crit</th>
+            <th>公式结论 vs. 社区经验红线</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="row-hi">
+            <td><strong>Ascend 950DT</strong> <code>W4A4MXFP</code></td>
+            <td class="num">148</td>
+            <td class="num">16 (16)</td>
+            <td class="num">1 / 1.6×</td>
+            <td class="num hi-val">197 tok/卡</td>
+            <td>Decode 显存难撑 197 tok/卡 → <b>解释“950DT 每卡 &gt;16 专家不建议开”</b></td>
+          </tr>
+          <tr>
+            <td><strong>Ascend 950DT</strong> <code>W4A4MXFP</code></td>
+            <td class="num">148</td>
+            <td class="num">64 (4)</td>
+            <td class="num">1 / 2.5×</td>
+            <td class="num" style="font-weight:700;">37 tok/卡</td>
+            <td>中高负载 Decode 即可跨过拐点，EPLB 获得稳定正收益</td>
+          </tr>
+          <tr>
+            <td><strong>Ascend 950DT</strong> <code>W4A8MXFP</code></td>
+            <td class="num">74</td>
+            <td class="num">64 (4)</td>
+            <td class="num">1 / 2.5×</td>
+            <td class="num" style="font-weight:700;">19 tok/卡</td>
+            <td>权重砍半 + 走 FP8 算力墙，拐点腰斩，中低负载即可回本</td>
+          </tr>
+          <tr class="row-hi">
+            <td><strong>Ascend 910C</strong> <code>W8A8INT</code> (单Die)</td>
+            <td class="num">268</td>
+            <td class="num">32 (8)</td>
+            <td class="num">1 / 2.0×</td>
+            <td class="num hi-val">151 tok/卡</td>
+            <td>单 Die 64 GiB 难撑 151 tok/卡 → <b>解释“非 950DT 每卡 &gt;8 专家不建议开”</b></td>
+          </tr>
+          <tr>
+            <td><strong>Ascend 910C</strong> <code>W4A8INT</code> (单Die)</td>
+            <td class="num">134</td>
+            <td class="num">64 (4)</td>
+            <td class="num">1 / 2.5×</td>
+            <td class="num" style="font-weight:700;">34 tok/卡</td>
+            <td>扩至大 EP + 切 W4A8INT 后，成功落入 Decode 收益甜点区</td>
+          </tr>
+          <tr class="row-hi">
+            <td><strong>Ascend 950PR</strong> <code>W4A4MXFP</code> (Prefill)</td>
+            <td class="num">384</td>
+            <td class="num">8 (32)</td>
+            <td class="num">2 / 1.8×</td>
+            <td class="num hi-val">907 tok/卡</td>
+            <td>单卡未命中输入需超 ~1024 tok → <b>解释“P 节点输入 &lt;1024 不建议开”</b></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div style="margin-top:18px;">
+      <details>
+        <summary>避坑 01 · 别直接用芯片标称峰值，要用有效算存比（或直接用本页预设）</summary>
+        <p>
+          标称峰值算力和带宽在 Grouped GEMM 中往往打不满。例如 <code>950DT</code> 标称 HBM 为 <code>4 TB/s</code>（十进制 10<sup>12</sup> B/s），实测稳态有效带宽约 <code>2.85～3.0 TB/s</code>，Cube 有效算力约峰值的 <code>80%～85%</code>；此外还需计入激活读写量，建议直接参考本页校准后的 <code>M_ridge</code> 预设，避免算偏约 20%。
+        </p>
+      </details>
+      <details>
+        <summary>避坑 02 · 别忘了 HBM 显存上限（长上下文下的“负反馈死锁”）</summary>
+        <p>
+          每增加 <code>r = 1</code> 个冗余槽位，以 GLM-5.4 物理 75 层为例要多占约 <code>1.50 GB</code>（<code>W4A4MXFP</code>）或 <code>2.91 GB</code>（<code>W8A8MXFP</code>）HBM，会直接挤压 KV Cache 空间、压低并发上限 <code>B_loc,max(r)</code>。
+          真正可行甜点区间是 <b><code>B_loc,crit &lt; B_loc ≤ B_loc,max(r)</code></b>。若长上下文导致 <code>B_loc,max(r) ≤ B_loc,crit</code>，说明该配置下不存在正收益区间——应退回 <code>r=0</code> 纯置换或继续扩大 <code>ep_size</code>。
+        </p>
+      </details>
+      <details>
+        <summary>避坑 03 · 在线动态重排（Dynamic EPLB）还要算“时间回本账”</summary>
+        <p>
+          上述公式判断的是<b>静态/稳态单步</b>是否划算。在线动态热迁移每次搬运权重都会对前台造成一定干扰（等效停顿 <code>γ_mig · T_mig</code>）。
+          只有当流量分布稳定时间远大于回本步数 <code>N_payback = γ_mig · T_mig / ΔT_step</code>（建议触发窗口 ≥ 3~5 倍回本时间，如 30~60 秒），才不会演变成反复搬运却净亏延迟的 Migration Storm。
+        </p>
+      </details>
+      <details>
+        <summary>避坑 04 · 端到端收益会被 Attention 稀释（Amdahl 定律）</summary>
+        <p>
+          计算器输出的提速比是 <b>MoE FFN + 通信层</b>的净收益。在长上下文（如 32K+）Decode 中，MLA / GQA Attention 可占整步耗时的 <code>50%～70%</code>，此时 MoE 提速 25% 折算到端到端 TPOT 约 <code>7%～12%</code>。因此工程上建议以 <b>MoE 净提速 ≥ 10%~15%</b> 作为开启红线。
+        </p>
+      </details>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <span>EPLB 生效拐点互动指南 · 离线单文件（Zero-CDN · <code>file://</code> 安全）</span>
+    <span>口径：带宽与权重按十进制 <code>GB/s, TB/s</code>，显存按二进制 <code>GiB</code> · 理论解析与校准外推，上线前请结合真实业务实测验证</span>
+  </footer>
+</main>
+<div class="toast" id="toast">已复制到剪贴板</div>
+<script>
+const STATE = {
+  theme: "light", chip: "950dt", quant: "w4a4mxfp",
+  mRidge: 148, bwEff: 3000, pEff: 1676, bwBytes: 0.531,
+  commBwScaleUp: 280, commAlphaScaleUp: 85,
+  commBwRoce: 50, commAlphaRoce: 110,
+  hwName: "Ascend 950DT · W4A4MXFP",
+  E: 256, k: 8, K: 6144, I: 2048, L: 75, ffnFactor: 3,
+  ep: 64, r: 1, skewMode: "card", skewInput: 2.5, rho1: 1.10,
+  bLoc: 48, commMode: "scaleup",
+  simB: 16, simPlaying: false, simTimer: null, hoverB: null, skewEp: 8
+};
+
+const QUANT_LABELS = {
+  w4a8int: "W4A8INT", w8a8int: "W8A8INT",
+  w4a4mxfp: "W4A4MXFP", w4a8mxfp: "W4A8MXFP", w8a8mxfp: "W8A8MXFP", bf16: "BF16"
+};
+
+const CHIP_SPECS = {
+  "950dt": {
+    name: "Ascend 950DT", bwEff: 3000, commBwRoce: 50, commAlphaRoce: 110,
+    q: {
+      w4a8int:  { pEff: 850,  bwBytes: 0.500, mRidge: 70  },
+      w8a8int:  { pEff: 850,  bwBytes: 1.000, mRidge: 139 },
+      w4a4mxfp: { pEff: 1676, bwBytes: 0.531, mRidge: 148 },
+      w4a8mxfp: { pEff: 850,  bwBytes: 0.531, mRidge: 74  },
+      w8a8mxfp: { pEff: 850,  bwBytes: 1.031, mRidge: 143 },
+      bf16:     { pEff: 430,  bwBytes: 2.000, mRidge: 136 }
+    }
+  },
+  "950pr": {
+    name: "Ascend 950PR", bwEff: 1280, commBwRoce: 50, commAlphaRoce: 110,
+    q: {
+      w4a8int:  { pEff: 760,  bwBytes: 0.500, mRidge: 170 },
+      w8a8int:  { pEff: 760,  bwBytes: 1.000, mRidge: 339 },
+      w4a4mxfp: { pEff: 1470, bwBytes: 0.531, mRidge: 384 },
+      w4a8mxfp: { pEff: 760,  bwBytes: 0.531, mRidge: 180 },
+      w8a8mxfp: { pEff: 760,  bwBytes: 1.031, mRidge: 349 },
+      bf16:     { pEff: 380,  bwBytes: 2.000, mRidge: 325 }
+    }
+  },
+  "910c": {
+    name: "Ascend 910C (单Die)", bwEff: 1280, commBwRoce: 50, commAlphaRoce: 120,
+    q: {
+      w4a8int:  { pEff: 640, bwBytes: 0.500, mRidge: 134 },
+      w8a8int:  { pEff: 640, bwBytes: 1.000, mRidge: 268 },
+      w4a4mxfp: { pEff: 640, bwBytes: 0.531, mRidge: 142, note: "910C 无原生 MXFP4 算力核（生产建议用 W4A8INT / W8A8INT），按解包至 8-bit 估算" },
+      w4a8mxfp: { pEff: 640, bwBytes: 0.531, mRidge: 142, note: "910C 无原生 MXFP 算力核（生产建议用 W4A8INT），按解包至 8-bit 估算" },
+      w8a8mxfp: { pEff: 640, bwBytes: 1.031, mRidge: 276, note: "910C 无原生 MXFP8 算力核（生产建议用 W8A8INT），按 8-bit 算力估算" },
+      bf16:     { pEff: 320, bwBytes: 2.000, mRidge: 258 }
+    }
+  },
+  "h200": {
+    name: "NVIDIA H200", bwEff: 3840, commBwRoce: 50, commAlphaRoce: 80,
+    q: {
+      w4a8int:  { pEff: 1650, bwBytes: 0.500, mRidge: 108 },
+      w8a8int:  { pEff: 1650, bwBytes: 1.000, mRidge: 215 },
+      w4a4mxfp: { pEff: 1650, bwBytes: 0.531, mRidge: 114, note: "H200 (Hopper) 无原生 MXFP4 Tensor Core，按解包至 FP8 算力估算" },
+      w4a8mxfp: { pEff: 1650, bwBytes: 0.531, mRidge: 114, note: "H200 无硬件块级 MXFP 缩放，按 FP8 算力 + 4-bit 权重估算" },
+      w8a8mxfp: { pEff: 1650, bwBytes: 1.031, mRidge: 222, note: "H200 为标准 FP8（无 E8M0 块缩放时 b_w 可手改为 1.000，M_ridge≈215）" },
+      bf16:     { pEff: 825,  bwBytes: 2.000, mRidge: 215 }
+    }
+  }
+};
+
+const MODEL_PRESETS = {
+  "glm54":     { E: 256, k: 8,  K: 6144, I: 2048, L: 75, ffn: 3, note: "GLM-5.4：物理 75 MoE 层（Loop Transformer 执行等效 106 层），~754B / 40B 激活。" },
+  "hy4":       { E: 256, k: 8,  K: 6144, I: 2048, L: 77, ffn: 3, note: "Tencent Hy4：77 MoE 层 + 1 Dense 层，Gated DSA，~770B / 49B 激活。" },
+  "dsv41f":    { E: 384, k: 6,  K: 5120, I: 2304, L: 39, ffn: 3, note: "DeepSeek-V4.1-Flash：384 非 2 的幂专家，~552B / 16B 激活，MIT 开源。" },
+  "dsv4p":     { E: 384, k: 6,  K: 7168, I: 3072, L: 60, ffn: 3, note: "DeepSeek-V4-Pro：384 专家旗舰，~1.6T / 49B 激活，MIT 开源。" },
+  "qwen38":    { E: 512, k: 10, K: 8192, I: 2048, L: 92, ffn: 3, note: "Qwen3.8-2.4T-A95B：512 超细粒度专家，~2.4T / 95B 激活。" },
+  "mistral5f": { E: 512, k: 10, K: 1536, I: 7168, L: 36, ffn: 2, note: "Mistral 5 Flash (422B-A24B)：LatentMoE（K 填 d_lat=1536，主隐维 5632）+ 非门控 ReLU²（2 矩阵），36 MoE 块。" },
+  "kimik31":   { E: 896, k: 16, K: 3584, I: 3072, L: 92, ffn: 3, note: "Kimi-K3.1-Pro (~2.8T-A104B)：Stable LatentMoE（K 填 d_lat=3584）+ SiTU-GLU（3 矩阵门控），896 = 7×128 非 2 的幂专家。" }
+};
+
+function getPal() {
+  const dk = STATE.theme === "dark";
+  return {
+    red: "#C7000B",
+    ink: dk ? "#FFFFFF" : "#231815",
+    ink2: dk ? "#D4D1D0" : "#595757",
+    muted: dk ? "#9FA0A0" : "#888686",
+    grid: dk ? "#4A4544" : "#E6E6E6",
+    floorBg: dk ? "#3D3837" : "#F5F5F5",
+    barMem: dk ? "#5A5554" : "#DCDDDD",
+    barBase: dk ? "#B8B5B4" : "#595757",
+    zoneNeg: dk ? "#3D3837" : "#F5F5F5",
+    zonePos: dk ? "#2D2A29" : "#FFFFFF",
+    tipBg: dk ? "#161312" : "#231815",
+    warn: "#ED6D00",
+    ok: "#62B230"
+  };
+}
+
+function setTheme(th) {
+  STATE.theme = th;
+  document.documentElement.setAttribute("data-theme", th);
+  document.getElementById("th-light").classList.toggle("active", th === "light");
+  document.getElementById("th-dark").classList.toggle("active", th === "dark");
+  renderRace();
+  renderSkewDemo(STATE.skewEp, null);
+  syncCalc();
+}
+
+function cardSkewFromExpert(rhoExp, eLoc, beta = 0.65) {
+  return 1 + (Math.max(1, rhoExp) - 1) / Math.pow(Math.max(1, eLoc), beta);
+}
+
+function calcPhysics(s) {
+  const eLoc = s.E / s.ep;
+  const rho0 = s.skewMode === "card" ? s.skewInput : cardSkewFromExpert(s.skewInput, eLoc);
+  const rho1 = Math.min(s.rho1, rho0);
+  const wExpBytes = (s.ffnFactor || 3) * s.K * s.I * s.bwBytes;
+  const tw = (wExpBytes / (s.bwEff * 1e9)) * 1e6;
+  const tc = tw / s.mRidge;
+  const dCommBytes = s.K * 3.0;
+  const commBw = s.commMode === "scaleup" ? s.commBwScaleUp : s.commBwRoce;
+  const alpha = s.commMode === "scaleup" ? s.commAlphaScaleUp : s.commAlphaRoce;
+  const tbw = (dCommBytes / (commBw * 1e9)) * 1e6;
+
+  const tCritComp = s.r === 0 ? (eLoc * s.mRidge) / rho0 : ((eLoc + s.r) * s.mRidge) / rho0;
+  let tCritComm = Infinity;
+  if (s.commMode === "roce" && rho0 > rho1 + 1e-6) {
+    tCritComm = Math.max((alpha + s.r * tw) / (rho0 * tbw), (s.r * tw) / ((rho0 - rho1) * tbw));
+  }
+
+  function evalAt(b) {
+    const T = b * s.k;
+    const gmmNo = Math.max(eLoc * tw, rho0 * T * tc);
+    const gmmYes = Math.max((eLoc + s.r) * tw, rho1 * T * tc);
+    if (s.commMode === "scaleup") return { no: gmmNo, yes: gmmYes, gmmNo, gmmYes, commNo: 0, commYes: 0 };
+    const commNo = Math.max(alpha, rho0 * T * tbw);
+    const commYes = Math.max(alpha, rho1 * T * tbw);
+    return { no: gmmNo + commNo, yes: gmmYes + commYes, gmmNo, gmmYes, commNo, commYes };
+  }
+
+  let bCrit = tCritComp / s.k, trigger = "算力墙 (Compute-bound)";
+  if (s.commMode === "roce") {
+    const tMin = Math.min(tCritComp, tCritComm);
+    trigger = tCritComm < tCritComp ? "跨机通信 Incast 墙" : "算力墙 + 通信叠加";
+    let lo = 0.5, hi = Math.max(tMin / s.k * 1.5, 400);
+    if (evalAt(hi).no > evalAt(hi).yes) {
+      for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (evalAt(m).no > evalAt(m).yes) hi = m; else lo = m; }
+      bCrit = hi;
+    } else bCrit = Infinity;
+  }
+
+  let bRec = Infinity;
+  const maxGain = 1 - rho1 / rho0;
+  if (maxGain > 0.10) {
+    if (s.commMode === "scaleup") bRec = bCrit / 0.9;
+    else {
+      let lo = bCrit, hi = Math.max(bCrit * 4, 500);
+      while (hi < 50000 && (1 - evalAt(hi).yes / evalAt(hi).no) < 0.10) hi *= 2;
+      if ((1 - evalAt(hi).yes / evalAt(hi).no) >= 0.10) {
+        for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if ((1 - evalAt(m).yes / evalAt(m).no) >= 0.10) hi = m; else lo = m; }
+        bRec = hi;
+      }
+    }
+  }
+
+  const cur = evalAt(s.bLoc);
+  const wExpTotalGb = (wExpBytes * s.L) / 1e9;
+  return {
+    eLoc, rho0, rho1, tw, tc, tbw, alpha, trigger,
+    tCrit: bCrit * s.k, bCrit, bRec, bSysCrit: bCrit * s.ep,
+    cur, gainPct: ((cur.no - cur.yes) / cur.no) * 100,
+    maxGainPct: maxGain * 100, weightTaxPct: (s.r / eLoc) * 100,
+    wExpTotalGb, extraGb: s.r * wExpTotalGb, evalAt
+  };
+}
+// ===== Section 01: VI V2.0 Comparison Race Visualizer =====
+function renderRace() {
+  const P = getPal();
+  const b = STATE.simB, T = b * 8;
+  const mRidge = 148, tw = 8.21, tc = tw / mRidge;
+  const loadsNo = [2.5, 0.72, 0.48, 0.30];
+  const loadsYes = [1.10, 1.04, 0.96, 0.90];
+  const eNo = 4, eYes = 5;
+
+  const timesNo = loadsNo.map(r => Math.max(eNo * tw, r * T * tc));
+  const timesYes = loadsYes.map(r => Math.max(eYes * tw, r * T * tc));
+  const maxNo = Math.max(...timesNo), maxYes = Math.max(...timesYes);
+  const maxScale = Math.max(maxNo, maxYes, 60) * 1.15;
+
+  document.getElementById("sim-b-code").textContent = `B_loc = ${b} tok/卡`;
+  document.getElementById("sim-t-code").textContent = `T_avg = ${T}`;
+  const pill = document.getElementById("sim-regime-pill");
+  if (2.5 * T <= eNo * mRidge) {
+    pill.textContent = "阶段 ①：全员访存区（热点在“搭顺风车”）";
+    pill.style.color = P.red;
+  } else if (2.5 * T <= eYes * mRidge) {
+    pill.textContent = "阶段 ②：热点刚撞算力墙，尚未超过 EPLB 新底板";
+    pill.style.color = P.warn;
+  } else {
+    pill.textContent = "阶段 ③：热点拖尾显著，EPLB 正式反超";
+    pill.style.color = P.ok;
+  }
+
+  document.getElementById("race-no-time").textContent = `${maxNo.toFixed(1)} μs`;
+  document.getElementById("race-yes-time").textContent = `${maxYes.toFixed(1)} μs`;
+  document.getElementById("race-no").className = "race-card" + (maxNo < maxYes - 0.1 ? " winner" : "");
+  document.getElementById("race-yes").className = "race-card right-card" + (maxYes < maxNo - 0.1 ? " winner" : "");
+
+  function drawPanel(svgId, loads, times, eCount, isEplb) {
+    const svg = document.getElementById(svgId);
+    const barLeft = 104, barW = 296, rightColX = 474;
+    const memW = (eCount * tw / maxScale) * barW;
+    const memFloorX = barLeft + memW;
+    const barAccent = isEplb ? P.red : P.ink;
+    const maxT = Math.max(...times);
+    const barrierX = barLeft + (maxT / maxScale) * barW;
+
+    let h = `<rect x="${barLeft}" y="8" width="${memW}" height="154" fill="${P.floorBg}"/>`;
+    h += `<line x1="${memFloorX}" y1="6" x2="${memFloorX}" y2="168" stroke="${P.muted}" stroke-dasharray="3,3" stroke-width="1.2"/>`;
+
+    loads.forEach((mult, idx) => {
+      const y = 18 + idx * 37;
+      const tMem = eCount * tw, tComp = mult * T * tc, tTot = times[idx];
+      const isCompute = tComp > tMem, isHot = idx === 0;
+      const wTot = (tTot / maxScale) * barW, wMem = (tMem / maxScale) * barW;
+      const barEndX = barLeft + wTot;
+      const waitW = barrierX - barEndX;
+
+      h += `<text x="${barLeft - 10}" y="${y + 19}" text-anchor="end" font-size="11.5" font-weight="${isHot?700:500}" fill="${isHot ? P.ink : P.muted}">Rank ${idx} (${mult.toFixed(2)}×)</text>`;
+      h += `<rect x="${barLeft}" y="${y + 5}" width="${wMem}" height="20" fill="${P.barMem}"/>`;
+      if (isCompute) {
+        h += `<rect x="${barLeft + wMem}" y="${y + 5}" width="${Math.max(2, wTot - wMem)}" height="20" fill="${isHot ? P.red : barAccent}"/>`;
+      } else if (isHot) {
+        h += `<rect x="${barLeft}" y="${y + 5}" width="${wMem}" height="20" fill="${isEplb ? P.red : P.barBase}" opacity="0.72"/>`;
+      }
+      if (waitW > 4) {
+        h += `<rect x="${barEndX}" y="${y + 9}" width="${waitW}" height="12" fill="none" stroke="${P.muted}" stroke-dasharray="3,2" opacity="0.75"/>`;
+        if (waitW >= 34) {
+          h += `<text x="${barEndX + waitW / 2}" y="${y + 19}" text-anchor="middle" font-size="10" fill="${P.muted}">干等</text>`;
+        }
+      }
+      h += `<text x="${rightColX}" y="${y + 19}" text-anchor="end" font-size="11.5" font-family="monospace" font-weight="${isHot?700:500}" fill="${isHot ? P.ink : P.muted}">${tTot.toFixed(1)} μs</text>`;
+    });
+
+    h += `<line x1="${barrierX}" y1="6" x2="${barrierX}" y2="168" stroke="${barAccent}" stroke-width="2"/>`;
+    h += `<text x="${barLeft}" y="190" font-size="11" fill="${P.muted}">虚线：访存底板 ${(eCount*tw).toFixed(1)} μs (${eCount} 专家)</text>`;
+    h += `<text x="${rightColX}" y="190" text-anchor="end" font-size="11" font-weight="700" fill="${barAccent}">实线：同步屏障 ${maxT.toFixed(1)} μs</text>`;
+    svg.innerHTML = h;
+  }
+
+  drawPanel("svg-race-no", loadsNo, timesNo, eNo, false);
+  drawPanel("svg-race-yes", loadsYes, timesYes, eYes, true);
+
+  const diffPct = ((maxNo - maxYes) / maxNo) * 100;
+  const note = document.getElementById("race-explain");
+  if (diffPct < -1) {
+    note.className = "race-note neg";
+    note.innerHTML = `<strong>❌ 此时开 EPLB 净亏 ${Math.abs(diffPct).toFixed(1)}%：</strong> Rank 0 虽然承受 2.5× 流量，但仍低于 EPLB 的 5 专家访存底板（${(eYes*tw).toFixed(1)} μs）。开 EPLB 让每卡白白多搬 1 份权重，反而拖慢整步。`;
+  } else if (diffPct <= 5) {
+    note.className = "race-note mid";
+    note.innerHTML = `<strong>⚖️ 恰好踩在盈亏拐点（净变化 ${diffPct>=0?'+':''}${diffPct.toFixed(1)}%）：</strong> Rank 0 刚撞破算力墙并追平 5 专家访存底板。工程上建议负载（B_loc）再高出 10%～15% 时再开启。`;
+  } else {
+    note.className = "race-note pos";
+    note.innerHTML = `<strong>✅ EPLB 净提速 +${diffPct.toFixed(1)}%（每层省 ${(maxNo - maxYes).toFixed(1)} μs）：</strong> 不开 EPLB 时 Rank 0 飙至 ${maxNo.toFixed(1)} μs 拖慢全组，Rank 1~3 在屏障前干等；开 EPLB 后冗余副本分摊热点，全网齐头并进。`;
+  }
+}
+function setSimB(val) { STATE.simB = val; document.getElementById("sim-b-slider").value = val; renderRace(); }
+function toggleSimPlay() {
+  const btn = document.getElementById("sim-play-btn");
+  if (STATE.simPlaying) { clearInterval(STATE.simTimer); STATE.simPlaying = false; btn.textContent = "▶ 自动演示爬坡"; return; }
+  STATE.simPlaying = true; btn.textContent = "⏸ 暂停演示";
+  if (STATE.simB >= 110) STATE.simB = 8;
+  STATE.simTimer = setInterval(() => { STATE.simB = STATE.simB >= 110 ? 8 : STATE.simB + 2; document.getElementById("sim-b-slider").value = STATE.simB; renderRace(); }, 110);
+}
+// ===== Section 02: Slide 20 Style Roofline Crossover SVG =====
+function renderRoofline(res) {
+  const P = getPal();
+  const svg = document.getElementById("svg-roofline");
+  const W = 960, H = 360, pad = { l: 68, r: 28, t: 28, b: 48 };
+  const pw = W - pad.l - pad.r, ph = H - pad.t - pad.b;
+
+  const bMax = Math.max(
+    Math.ceil(STATE.bLoc * 1.45 / 10) * 10,
+    Number.isFinite(res.bCrit) ? Math.ceil(res.bCrit * 2.1 / 10) * 10 : 200,
+    80
+  );
+  const steps = 120, ptsNo = [], ptsYes = [];
+  let yMax = 0;
+  for (let i = 0; i <= steps; i++) {
+    const b = (bMax * i) / steps;
+    const v = res.evalAt(Math.max(0.5, b));
+    ptsNo.push({ b, y: v.no }); ptsYes.push({ b, y: v.yes });
+    if (v.no > yMax) yMax = v.no;
+    if (v.yes > yMax) yMax = v.yes;
+  }
+  yMax = Math.ceil((yMax * 1.12) / 10) * 10;
+
+  const sx = b => pad.l + (b / bMax) * pw;
+  const sy = y => pad.t + ph - (y / yMax) * ph;
+  const pathOf = pts => pts.map((p, i) => `${i===0?'M':'L'}${sx(p.b).toFixed(1)},${sy(p.y).toFixed(1)}`).join(" ");
+
+  const bCross = Number.isFinite(res.bCrit) ? Math.min(res.bCrit, bMax) : bMax;
+  let h = `<rect x="${pad.l}" y="${pad.t}" width="${Math.max(0, sx(bCross) - pad.l)}" height="${ph}" fill="${P.zoneNeg}"/>`;
+  if (bCross < bMax) {
+    h += `<rect x="${sx(bCross)}" y="${pad.t}" width="${sx(bMax) - sx(bCross)}" height="${ph}" fill="${P.zonePos}"/>`;
+  }
+  // Horizontal-only clean gridlines (Slide 19 & 20)
+  for (let i = 0; i <= 5; i++) {
+    const yv = (yMax * i) / 5, yy = sy(yv);
+    h += `<line x1="${pad.l}" y1="${yy}" x2="${W - pad.r}" y2="${yy}" stroke="${i===0 ? P.ink : P.grid}" stroke-width="${i===0 ? 1.2 : 1}"/>`;
+    h += `<text x="${pad.l - 10}" y="${yy + 4}" text-anchor="end" font-size="11.5" font-family="monospace" fill="${P.muted}">${Math.round(yv)}</text>`;
+  }
+  for (let i = 0; i <= 6; i++) {
+    const bv = (bMax * i) / 6, xx = sx(bv);
+    h += `<line x1="${xx}" y1="${pad.t + ph}" x2="${xx}" y2="${pad.t + ph + 5}" stroke="${P.muted}"/>`;
+    h += `<text x="${xx}" y="${H - 22}" text-anchor="middle" font-size="11.5" font-family="monospace" fill="${P.muted}">${Math.round(bv)}</text>`;
+  }
+  h += `<text x="${W / 2}" y="${H - 4}" text-anchor="middle" font-size="12" font-weight="600" fill="${P.ink2}">单卡单步有效 Token 数 B_loc（P 节点：未命中缓存序列长 ｜ D 节点：并发 × 投机验证长度）</text>`;
+  h += `<text x="18" y="${H / 2}" text-anchor="middle" font-size="12" font-weight="600" fill="${P.ink2}" transform="rotate(-90 18 ${H/2})">最慢卡单层耗时 (μs · 越低越优)</text>`;
+
+  // Curves: Deep Gray Baseline vs Huawei Red Scheme (Slide 20)
+  h += `<path d="${pathOf(ptsNo)}" fill="none" stroke="${P.barBase}" stroke-width="2.6" stroke-dasharray="7,4"/>`;
+  h += `<path d="${pathOf(ptsYes)}" fill="none" stroke="${P.red}" stroke-width="3.2"/>`;
+
+  // Break-even vertical anchor & callout
+  if (Number.isFinite(res.bCrit) && res.bCrit <= bMax) {
+    const cx = sx(res.bCrit), cy = sy(res.evalAt(res.bCrit).no);
+    h += `<line x1="${cx}" y1="${pad.t}" x2="${cx}" y2="${pad.t + ph}" stroke="${P.warn}" stroke-width="1.6" stroke-dasharray="4,3"/>`;
+    h += `<circle cx="${cx}" cy="${cy}" r="5.5" fill="${P.zonePos}" stroke="${P.red}" stroke-width="2.8"/>`;
+    const lblX = cx > W - 210 ? cx - 160 : cx + 10;
+    h += `<rect x="${lblX}" y="${pad.t + 6}" width="152" height="36" fill="${P.tipBg}"/>`;
+    h += `<rect x="${lblX}" y="${pad.t + 6}" width="3" height="36" fill="${P.red}"/>`;
+    h += `<text x="${lblX + 10}" y="${pad.t + 21}" font-size="11" font-weight="700" fill="#FFFFFF">拐点 B_crit = ${Math.ceil(res.bCrit)}</text>`;
+    h += `<text x="${lblX + 10}" y="${pad.t + 35}" font-size="10" fill="#D4D1D0">左灰区亏 · 右侧红线反超</text>`;
+  }
+
+  // Current target marker
+  const curB = Math.min(STATE.bLoc, bMax), tx = sx(curB);
+  const tNo = sy(res.cur.no), tYes = sy(res.cur.yes);
+  h += `<line x1="${tx}" y1="${tNo}" x2="${tx}" y2="${tYes}" stroke="${P.ink}" stroke-width="1.6" stroke-dasharray="2,2"/>`;
+  h += `<circle cx="${tx}" cy="${tNo}" r="4.5" fill="${P.barBase}" stroke="#fff" stroke-width="1.5"/>`;
+  h += `<circle cx="${tx}" cy="${tYes}" r="5" fill="${P.red}" stroke="#fff" stroke-width="1.5"/>`;
+
+  // Hover crosshair
+  if (STATE.hoverB !== null) {
+    const hb = Math.max(1, Math.min(bMax, STATE.hoverB)), hx = sx(hb), hv = res.evalAt(hb);
+    const g = ((hv.no - hv.yes) / hv.no) * 100;
+    h += `<line x1="${hx}" y1="${pad.t}" x2="${hx}" y2="${pad.t + ph}" stroke="${P.muted}" stroke-width="1" stroke-dasharray="2,2"/>`;
+    const boxX = hx > W - 230 ? hx - 218 : hx + 10;
+    h += `<rect x="${boxX}" y="${pad.t + 52}" width="208" height="66" fill="${P.tipBg}"/>`;
+    h += `<rect x="${boxX}" y="${pad.t + 52}" width="3" height="66" fill="${P.red}"/>`;
+    h += `<text x="${boxX + 11}" y="${pad.t + 70}" font-size="11" font-family="monospace" fill="#FFFFFF">B_loc=${hb.toFixed(0)} (T=${(hb*STATE.k).toFixed(0)})</text>`;
+    h += `<text x="${boxX + 11}" y="${pad.t + 88}" font-size="11" font-family="monospace" fill="#D4D1D0">基准 No-EPLB: ${hv.no.toFixed(1)} μs</text>`;
+    h += `<text x="${boxX + 11}" y="${pad.t + 106}" font-size="11" font-family="monospace" font-weight="700" fill="${g>=0?'#8FE05A':'#FF8A90'}">方案 EPLB: ${hv.yes.toFixed(1)} μs (${g>=0?'+':''}${g.toFixed(1)}%)</text>`;
+  }
+
+  h += `<rect id="roofline-hit" x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}" fill="transparent" style="cursor:crosshair;"/>`;
+  svg.innerHTML = h;
+  const hit = document.getElementById("roofline-hit");
+  hit.onmousemove = e => { const r = svg.getBoundingClientRect(); STATE.hoverB = (((e.clientX - r.left) / r.width) * W - pad.l) / pw * bMax; renderRoofline(res); };
+  hit.onmouseleave = () => { STATE.hoverB = null; renderRoofline(res); };
+
+  document.getElementById("roofline-caption").innerHTML =
+    STATE.commMode === "scaleup"
+      ? `当前模式：<b>超节点高带宽</b>（算力墙主导；单专家权重读 <code>${res.tw.toFixed(1)} μs</code>，加 <code>r=${STATE.r}</code> 槽位底板抬高 <code>+${(res.r*res.tw).toFixed(1)} μs</code>）。`
+      : `当前模式：<b>跨机 RoCE ${STATE.commBwRoce} GB/s</b>（含通信启动 <code>α=${res.alpha} μs</code> + 多打一 Incast 带宽墙）。拐点显著左移，弱互联下 EPLB 更早盈利。`;
+}
+// ===== Section 04: Card vs Expert Skew Visualizer (Slide 20 Bar Hierarchy) =====
+function renderSkewDemo(ep, btn) {
+  STATE.skewEp = ep;
+  if (btn) {
+    document.querySelectorAll("#skew-ep-btns .btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+  }
+  const P = getPal();
+  const E = 256, eLoc = E / ep;
+  const raw = [];
+  for (let i = 1; i <= E; i++) raw.push(1 / Math.pow(i, 0.72));
+  const mean = raw.reduce((a, b) => a + b, 0) / E;
+  const w = raw.map(v => v / mean);
+  const cardLoads = new Array(ep).fill(0);
+  for (let i = 0; i < E; i++) cardLoads[(i * 17 + Math.floor(i / 4)) % ep] += w[i];
+  const cardNorm = cardLoads.map(v => v / eLoc).sort((a, b) => b - a);
+  const rhoCard = cardNorm[0], rhoEst = cardSkewFromExpert(w[0], eLoc, 0.65);
+
+  const svg = document.getElementById("svg-skew-demo");
+  const showN = Math.min(ep, 32), W = 920, H = 166, padL = 44, padR = 20, padT = 28, padB = 26;
+  const pw = W - padL - padR, ph = H - padT - padB;
+  const maxY = Math.max(rhoCard, 2.5) * 1.15;
+  const sy = v => padT + ph - (v / maxY) * ph;
+  const bw = Math.max(6, (pw / showN) - 4);
+
+  let h = `<line x1="${padL}" y1="${sy(1)}" x2="${W-padR}" y2="${sy(1)}" stroke="${P.muted}" stroke-dasharray="4,3"/>`;
+  h += `<text x="${padL-6}" y="${sy(1)+4}" text-anchor="end" font-size="11" font-family="monospace" fill="${P.muted}">1.0×</text>`;
+  for (let i = 0; i < showN; i++) {
+    const v = cardNorm[i], x = padL + (i / showN) * pw + 2, y = sy(v);
+    const col = i === 0 ? P.red : (i === 1 ? P.ink : (i < 4 ? P.barBase : P.barMem));
+    h += `<rect x="${x}" y="${y}" width="${bw}" height="${padT + ph - y}" fill="${col}"/>`;
+  }
+  h += `<line x1="${padL}" y1="${padT + ph}" x2="${W-padR}" y2="${padT + ph}" stroke="${P.ink}" stroke-width="1"/>`;
+  h += `<text x="${padL}" y="15" font-size="12" font-weight="700" fill="${P.red}">最热卡 ρ₀ = ${rhoCard.toFixed(2)}×（展示负载最高的前 ${showN} 张卡）</text>`;
+  h += `<text x="${W - padR}" y="15" text-anchor="end" font-size="11" fill="${P.muted}">经验折算：1 + (ρ_exp − 1) / E_loc^0.65 = ${rhoEst.toFixed(2)}×</text>`;
+  svg.innerHTML = h;
+
+  document.getElementById("skew-demo-note").innerHTML =
+    `同一个最热单专家达 <code>${w[0].toFixed(1)}×</code> 的模型：在 <code>EP=${ep}</code>（每卡 <b>${eLoc}</b> 专家）下，卡级峰均比变为 <strong>${rhoCard.toFixed(2)}×</strong>。` +
+    (eLoc >= 16 ? ` 单卡专家多、冷热天然中和，小 EP 几乎不需要冗余 EPLB。` : ` 单卡专家很少、冷热抵消失效，热点直接形成严重长尾，大 EP 才真正依赖 EPLB。`);
+}
+
+// ===== Section 03: Calculator Sync & Editable Preset Handlers =====
+function numVal(id, fallback, minV) {
+  const v = Number(document.getElementById(id).value);
+  return Number.isFinite(v) && v >= minV ? v : fallback;
+}
+
+function syncCalc() {
+  STATE.pEff = numVal("in-peff", STATE.pEff, 1);
+  STATE.bwEff = numVal("in-beff", STATE.bwEff, 1);
+  STATE.bwBytes = numVal("in-bwbytes", STATE.bwBytes, 0.1);
+  STATE.mRidge = numVal("in-mridge", STATE.mRidge, 1);
+  STATE.commBwRoce = numVal("in-commbw", STATE.commBwRoce, 1);
+  STATE.commAlphaRoce = numVal("in-alpha", STATE.commAlphaRoce, 0);
+
+  STATE.E = numVal("in-E", STATE.E, 1);
+  STATE.k = numVal("in-k", STATE.k, 1);
+  STATE.K = numVal("in-K", STATE.K, 64);
+  STATE.I = numVal("in-I", STATE.I, 64);
+  STATE.L = numVal("in-L", STATE.L, 1);
+  STATE.ffnFactor = numVal("in-ffn", 3, 2);
+
+  STATE.ep = Math.max(1, Math.round(numVal("in-ep", STATE.ep, 1)));
+  STATE.r = Math.max(0, Math.round(numVal("in-r", STATE.r, 0)));
+  STATE.skewMode = document.getElementById("in-skewmode").value;
+  const skewEl = document.getElementById("in-skew");
+  const skewMax = STATE.skewMode === "card" ? 8 : 32;
+  skewEl.max = skewMax;
+  document.getElementById("unit-skew").textContent = STATE.skewMode === "card" ? "≤ 8" : "≤ 32";
+  let sk = numVal("in-skew", STATE.skewInput, 1.001);
+  if (sk > skewMax) { sk = skewMax; skewEl.value = skewMax; }
+  STATE.skewInput = sk;
+  STATE.rho1 = numVal("in-rho1", STATE.rho1, 1.0);
+  STATE.bLoc = numVal("in-bloc", STATE.bLoc, 1);
+
+  const res = calcPhysics(STATE);
+  document.getElementById("out-wexp").value = res.wExpTotalGb.toFixed(2);
+  document.getElementById("val-ep-summary").textContent =
+    STATE.r === 0
+      ? `每卡 ${res.eLoc.toFixed(res.eLoc % 1 ? 1 : 0)} 专家 · 纯置换无访存税`
+      : `每卡 ${res.eLoc.toFixed(res.eLoc % 1 ? 1 : 0)} 专家 · 权重读 +${res.weightTaxPct.toFixed(0)}%`;
+  document.getElementById("val-skewmode").textContent =
+    STATE.skewMode === "card" ? "卡级直接输入" : `专家级 → 卡级 ${res.rho0.toFixed(2)}×`;
+  document.getElementById("lbl-skew").textContent =
+    STATE.skewMode === "card" ? "原始峰均比 ρ₀" : "专家峰均比 ρ_exp";
+
+  const card = document.getElementById("verdict-card"), badge = document.getElementById("verdict-badge");
+  const desc = document.getElementById("verdict-desc"), big = document.getElementById("verdict-speedup");
+  if (res.gainPct >= 10) {
+    card.className = "verdict-card go"; badge.textContent = "建议开启 · 收益甜点区";
+    desc.textContent = `当前 B_loc 已越过推荐开启线，削峰收益显著盖过冗余权重访存税（${res.trigger}）。`;
+    big.textContent = `+${res.gainPct.toFixed(1)}% MoE 提速`;
+  } else if (res.gainPct > 0) {
+    card.className = "verdict-card warn"; badge.textContent = "临界微利 · 谨慎开启";
+    desc.textContent = `刚跨过盈亏线但 MoE 净收益不足 10%，叠加 Attention 稀释与迁移干扰后体感较弱。`;
+    big.textContent = `+${res.gainPct.toFixed(1)}% MoE 微利`;
+  } else if (STATE.r === 0) {
+    card.className = "verdict-card warn"; badge.textContent = "纯置换无感 · 访存平台区";
+    desc.textContent = `未加冗余槽（r=0）无额外访存税，但最热卡尚未撞上算力墙，开不开耗时基本持平。`;
+    big.textContent = `0.0% 无感变化`;
+  } else {
+    card.className = "verdict-card stop"; badge.textContent = "不建议开启 · 负收益区";
+    desc.textContent = `仍处于访存底板区：开启 EPLB 多读的 ${STATE.r} 个冗余专家权重反而会拖慢整步。`;
+    big.textContent = `${res.gainPct.toFixed(1)}% 性能倒退`;
+  }
+
+  document.getElementById("kpi-bcrit").textContent = Number.isFinite(res.bCrit) ? `${Math.ceil(res.bCrit)} tok/卡` : "不可达";
+  document.getElementById("kpi-brec").textContent = Number.isFinite(res.bRec) ? `${Math.ceil(res.bRec)} tok/卡` : `上限仅 ${res.maxGainPct.toFixed(0)}%`;
+  document.getElementById("kpi-tcrit").textContent = Number.isFinite(res.tCrit) ? `${Math.ceil(res.tCrit)} tok/卡` : "不可达";
+  document.getElementById("kpi-bsys").textContent = Number.isFinite(res.bSysCrit) ? `${Math.ceil(res.bSysCrit)} tok` : "不可达";
+  document.getElementById("kpi-rho").textContent = `${res.rho0.toFixed(2)}× · ${res.trigger.split(" ")[0]}`;
+  document.getElementById("kpi-tax").textContent = `+${res.weightTaxPct.toFixed(1)}% / +${res.extraGb.toFixed(2)} GB`;
+  renderRoofline(res);
+}
+
+function markPills(barId, attr, val) {
+  document.querySelectorAll(`#${barId} .pill-btn`).forEach(b => b.classList.toggle("active", val !== null && String(b.getAttribute(attr)) === String(val)));
+}
+function applyChipQuant() {
+  const c = CHIP_SPECS[STATE.chip], q = c && c.q[STATE.quant];
+  if (!c || !q) return;
+  STATE.hwName = `${c.name} · ${QUANT_LABELS[STATE.quant]}`;
+  document.getElementById("val-hw-summary").textContent = STATE.hwName;
+  document.getElementById("in-peff").value = q.pEff;
+  document.getElementById("in-beff").value = c.bwEff;
+  document.getElementById("in-bwbytes").value = q.bwBytes;
+  document.getElementById("in-mridge").value = q.mRidge;
+  document.getElementById("in-commbw").value = c.commBwRoce;
+  document.getElementById("in-alpha").value = c.commAlphaRoce;
+  document.getElementById("hw-hint").textContent = q.note
+    ? `⚠️ ${q.note}；仍可手改下方任意参数。`
+    : `已加载「${STATE.hwName}」校准参数；修改 P_eff / B_eff / b_w 按 P·b_w/(2B) 自动重算 M_ridge，也可直接覆盖 M_ridge。`;
+  syncCalc();
+}
+function selectChip(chip) {
+  STATE.chip = chip;
+  if (!STATE.quant) STATE.quant = "w4a4mxfp";
+  markPills("chip-bar", "data-chip", chip);
+  markPills("quant-bar", "data-quant", STATE.quant);
+  applyChipQuant();
+}
+function selectQuant(quant) {
+  STATE.quant = quant;
+  if (!STATE.chip) STATE.chip = "950dt";
+  markPills("chip-bar", "data-chip", STATE.chip);
+  markPills("quant-bar", "data-quant", quant);
+  applyChipQuant();
+}
+function selectEp(ep) {
+  document.getElementById("in-ep").value = ep;
+  markPills("ep-bar", "data-ep", ep);
+  syncCalc();
+}
+function onEpEdit() {
+  const v = Number(document.getElementById("in-ep").value);
+  markPills("ep-bar", "data-ep", v);
+  syncCalc();
+}
+function fillRho(val) {
+  document.getElementById("in-skewmode").value = "card";
+  document.getElementById("in-skew").value = val.toFixed(2);
+  syncCalc();
+  showToast(`已填入参考卡级峰均比 ρ₀ = ${val.toFixed(2)}×`);
+}
+function onHwSpecEdit() {
+  STATE.chip = null; STATE.quant = null;
+  markPills("chip-bar", "data-chip", null);
+  markPills("quant-bar", "data-quant", null);
+  STATE.hwName = "自定义硬件";
+  document.getElementById("val-hw-summary").textContent = "自定义硬件参数";
+  const p = numVal("in-peff", STATE.pEff, 1), b = numVal("in-beff", STATE.bwEff, 1), bw = numVal("in-bwbytes", STATE.bwBytes, 0.1);
+  const autoMr = Math.max(1, Math.round((p * 1000 * bw) / (2 * b)));
+  document.getElementById("in-mridge").value = autoMr;
+  document.getElementById("hw-hint").textContent = `已按公式 P·b_w/(2B) 自动重算 M_ridge = ${autoMr} tok/exp（如需叠加激活项，可直接覆盖 M_ridge 框）。`;
+  syncCalc();
+}
+function onMridgeOverride() {
+  STATE.hwName = "自定义硬件";
+  document.getElementById("val-hw-summary").textContent = "手动覆盖 M_ridge";
+  document.getElementById("hw-hint").textContent = `当前使用手动覆盖的 M_ridge = ${document.getElementById("in-mridge").value} tok/exp。`;
+  syncCalc();
+}
+function onHwCommEdit() {
+  syncCalc();
+}
+function onModelPreset() {
+  const key = document.getElementById("in-model").value;
+  const m = MODEL_PRESETS[key]; if (!m) return;
+  document.getElementById("in-E").value = m.E;
+  document.getElementById("in-k").value = m.k;
+  document.getElementById("in-K").value = m.K;
+  document.getElementById("in-I").value = m.I;
+  document.getElementById("in-L").value = m.L;
+  document.getElementById("in-ffn").value = m.ffn;
+  document.getElementById("model-hint").textContent = m.note;
+  syncCalc();
+}
+function onModelFieldEdit() {
+  document.getElementById("in-model").value = "custom";
+  document.getElementById("model-hint").textContent = "自定义模型参数；LatentMoE 的输入维 K 请填潜空间维度 d_lat，非门控 ReLU² 选 2 矩阵。";
+  syncCalc();
+}
+function onBlocRange() {
+  document.getElementById("in-bloc").value = document.getElementById("in-bloc-range").value;
+  syncCalc();
+}
+function onBlocNum() {
+  const v = numVal("in-bloc", STATE.bLoc, 1);
+  const rEl = document.getElementById("in-bloc-range");
+  rEl.value = Math.min(Number(rEl.max), v);
+  syncCalc();
+}
+function setCommMode(mode) {
+  STATE.commMode = mode;
+  document.getElementById("mode-scaleup").classList.toggle("active", mode === "scaleup");
+  document.getElementById("mode-roce").classList.toggle("active", mode === "roce");
+  syncCalc();
+}
+function showToast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2000); }
+function copyPython() {
+  const res = calcPhysics(STATE);
+  const code = `# B_loc 口径：P 节点 = 未命中 Prefix Cache 的待计算序列长度；D 节点 = 单卡并发数 × 投机验证长度\ndef eplb_breakeven_tokens(E=${STATE.E}, k=${STATE.k}, ep=${STATE.ep}, r=${STATE.r}, m_ridge=${STATE.mRidge}, rho0=${res.rho0.toFixed(2)}, rho1=${STATE.rho1.toFixed(2)}, target_gain=0.10):\n    e_loc = E / ep\n    b_crit = (e_loc + r) * m_ridge / (rho0 * k)\n    b_rec = b_crit / (1 - target_gain) if (1 - rho1 / rho0) > target_gain else float("inf")\n    return {"B_loc_crit_tok": round(b_crit, 1), "B_loc_rec_10pct_tok": round(b_rec, 1), "B_sys_crit_tok": round(b_crit * ep, 0)}`;
+  navigator.clipboard?.writeText(code).then(() => showToast("已复制 Python 速算函数")).catch(() => showToast("请手动复制"));
+}
+function copyMarkdown() {
+  const res = calcPhysics(STATE);
+  const md = `**EPLB 拐点评估 (${STATE.hwName}, E=${STATE.E}, Top-${STATE.k}, EP=${STATE.ep}, r=${STATE.r}, ρ₀=${res.rho0.toFixed(2)}×)**\n- 盈亏平衡单卡有效 Token：\`B_loc,crit = ${Math.ceil(res.bCrit)} tok/卡\`（P: 未命中缓存序列长；D: 并发×投机验证长度；展开 \`${Math.ceil(res.tCrit)} tok/卡\`）\n- +10% 推荐开启线：\`${Number.isFinite(res.bRec) ? Math.ceil(res.bRec) + ' tok/卡' : '偏斜不足 10% 上限'}\`\n- 当前 \`B_loc = ${STATE.bLoc} tok/卡\` 预期 MoE 变化：**${res.gainPct >= 0 ? '+' : ''}${res.gainPct.toFixed(1)}%**`;
+  navigator.clipboard?.writeText(md).then(() => showToast("已复制 Markdown 判定摘要")).catch(() => showToast("请手动复制"));
+}
+
+document.getElementById("sim-b-slider").oninput = e => setSimB(Number(e.target.value));
+renderRace(); renderSkewDemo(8, null); syncCalc();
+</script>
+</body>
+</html>
